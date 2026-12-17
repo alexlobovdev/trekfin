@@ -138,14 +138,20 @@ export default function Overview({
           )}
           {limitRows.length > 0 && (
             <div className="limit-list">
+              <div className="list-section-label">ЛИМИТЫ МЕСЯЦА</div>
               {limitRows.map((c) => (
-                <LimitBar
+                <div
                   key={c.id}
-                  name={c.name}
-                  planned={c.planned_cents}
-                  actual={c.actual_cents}
-                  color={c.color}
-                />
+                  className="limit-block"
+                  style={{ borderLeftColor: c.color }}
+                >
+                  <LimitBar
+                    name={c.name}
+                    planned={c.planned_cents}
+                    actual={c.actual_cents}
+                    color={c.color}
+                  />
+                </div>
               ))}
             </div>
           )}

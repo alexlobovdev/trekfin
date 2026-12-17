@@ -913,10 +913,30 @@ a {
   padding-top: 4px;
 }
 .limit-block {
-  margin-bottom: 8px;
+  margin-bottom: 12px;
+  background: #fdf9fc;
+  border: 1px solid #f0e4ee;
+  border-left: 4px solid #d67faa;
+  border-radius: 12px;
+  padding: 10px 12px 6px;
 }
-.limit-block .entry-row {
-  margin-left: 8px;
+.limit-block .plan-progress {
+  margin-top: 0;
+}
+.limit-entries {
+  margin-top: 6px;
+  border-top: 1px dashed #ecdfeb;
+  padding-top: 2px;
+}
+.limit-entries .entry-row {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+.limit-list {
+  margin-top: 14px;
+}
+.limit-list .list-section-label {
+  margin-bottom: 10px;
 }
 .category-icon {
   display: inline-flex;
@@ -3363,6 +3383,10 @@ a {
   border-radius: 50%;
   background: #cf6b9d;
 }
+.calendar-legend > i.income-dot {
+  background: #4d9b74;
+  margin-left: 6px;
+}
 .calendar-legend > i.planned-dot {
   border: 1px solid #b7a1cb;
   background: none;
@@ -3451,6 +3475,15 @@ a {
   max-width: 100%;
   white-space: nowrap;
 }
+.calendar-income {
+  font-size: 11px;
+  font-weight: 700;
+  color: #3f8a65;
+  padding-left: 2px;
+  line-height: 1.15;
+  max-width: 100%;
+  white-space: nowrap;
+}
 .calendar-planned {
   font-size: 10px;
   color: #ad8abb;
@@ -3463,6 +3496,22 @@ a {
   overflow: hidden;
   text-overflow: ellipsis;
   background: #fff8;
+}
+.calendar-planned.income {
+  color: #4d9b74;
+  border-color: #cde5d8;
+}
+.calendar-day-total.income {
+  background: linear-gradient(110deg, #eef8f2, #f0f7f0);
+  border-color: #d9ecdf;
+  margin-top: -8px;
+}
+.calendar-day-total.income strong {
+  color: #3f8a65;
+}
+.calendar-day-total.income > span,
+.calendar-day-total.income > small {
+  color: #7fa892;
 }
 .calendar-author-dots {
   display: flex;
@@ -4720,6 +4769,11 @@ a {
 .scanner-caption { position: absolute; bottom: 22px; left: 16px; right: 16px; text-align: center; display: grid; gap: 6px; z-index: 2; text-shadow: 0 1px 5px #0008; }
 .scanner-caption strong { font-size: 15px; }
 .scanner-caption span { font-size: 12px; color: #f4eaf5; }
+.scanner-hit { position: absolute; z-index: 3; border: 3px solid #7ee2ae; border-radius: 14px; box-shadow: 0 0 0 4px #7ee2ae33, 0 0 22px #7ee2ae88; animation: scanner-hit-pulse 0.5s ease-out; pointer-events: none; }
+.scanner-hit span { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); background: #2c8c5f; color: #fff; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 8px; white-space: nowrap; }
+@keyframes scanner-hit-pulse { from { opacity: 0.2; transform: scale(1.08); } to { opacity: 1; transform: scale(1); } }
+.scanner-torch { position: absolute; top: 12px; right: 12px; z-index: 4; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #0009; color: #fff; cursor: pointer; }
+.scanner-torch.is-on { background: #ffd76e; color: #59461d; }
 .scanner-viewfinder.is-loading { background: #fcf7fa; color: #594661; border: 1px solid var(--border); }
 .scanner-loading { display: grid; justify-items: center; text-align: center; gap: 14px; padding: 26px; }
 .scanner-loading .spinner { width: 36px; height: 36px; border-width: 3px; }

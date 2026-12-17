@@ -46,13 +46,13 @@ export default function Calendar({
     offset = (first.getDay() + 6) % 7,
     daysInMonth = new Date(year, number, 0, 12).getDate(),
     cellCount = Math.ceil((offset + daysInMonth) / 7) * 7;
-  const expenses = month.entries.filter(
+  const entries = month.entries.filter(
     (e) =>
-      e.kind === "expense" &&
-      (!author ||
-        String(e.author_id) === author ||
-        (e.state === "planned" && !e.author_id)),
+      !author ||
+      String(e.author_id) === author ||
+      (e.state === "planned" && !e.author_id),
   );
+  const expenses = entries.filter((e) => e.kind === "expense");
   const payment = (e: Entry) => e.category?.mode !== "limit";
   const actual = expenses.filter((e) => e.state === "actual"),
     plans = expenses.filter((e) => e.state === "planned" && payment(e)),
@@ -60,23 +60,44 @@ export default function Calendar({
     dated = plans.filter((e) => e.date_confirmed && !!dayKey(e.date));
   const sums = new Map<
     string,
-    { actual: number; planned: number; authors: Set<number> }
+    {
+      actual: number;
+      planned: number;
+      income: number;
+      plannedIncome: number;
+      authors: Set<number>;
+    }
   >();
-  for (const e of [...actual, ...(includePlans ? dated : [])]) {
+  for (const e of entries) {
+    if (
+      e.state !== "actual" &&
+      !(includePlans && e.date_confirmed && payment(e))
+    )
+      continue;
     const key = dayKey(e.date);
     if (!key) continue;
     const day = sums.get(key) || {
       actual: 0,
       planned: 0,
+      income: 0,
+      plannedIncome: 0,
       authors: new Set<number>(),
     };
-    if (e.state === "actual") {
-      day.actual += e.amount_cents;
-      if (e.author_id) day.authors.add(e.author_id);
-    } else day.planned += Math.max(0, e.amount_cents - e.paid_cents);
+    const amount =
+      e.state === "actual"
+        ? e.amount_cents
+        : Math.max(0, e.amount_cents - e.paid_cents);
+    if (e.state === "actual" && e.author_id) day.authors.add(e.author_id);
+    if (e.kind === "income") {
+      if (e.state === "actual") day.income += amount;
+      else day.plannedIncome += amount;
+    } else {
+      if (e.state === "actual") day.actual += amount;
+      else day.planned += amount;
+    }
     sums.set(key, day);
   }
-  const dayEntries = expenses
+  const dayEntries = entries
     .filter(
       (e) =>
         dayKey(e.date) === selected &&
@@ -183,7 +204,8 @@ export default function Calendar({
             <h2>{monthLabel(month.month)}</h2>
             <span className="calendar-legend">
               <i />
-              Прошло <i className="planned-dot" />
+              Расход <i className="income-dot" />
+              Доход <i className="planned-dot" />
               В плане <span>· ₽</span>
             </span>
           </div>
@@ -238,9 +260,17 @@ export default function Calendar({
                   }}
                   onKeyDown={(e) => keyDay(e, date)}
                   aria-pressed={date === selected}
-                  aria-label={`${dateLabel(date)}${isToday ? ", сегодня" : ""}; расходы ${money(s?.actual || 0)}${includePlans ? ", запланировано " + money(s?.planned || 0) : ""}`}
+                  aria-label={`${dateLabel(date)}${isToday ? ", сегодня" : ""}; расходы ${money(s?.actual || 0)}, доходы ${money(s?.income || 0)}${includePlans ? ", запланировано " + money(s?.planned || 0) : ""}`}
                 >
                   <span className="calendar-day-number">{number}</span>
+                  {s?.income ? (
+                    <strong
+                      className="calendar-income"
+                      title={"Доход " + money(s.income)}
+                    >
+                      +{compact(s.income)}
+                    </strong>
+                  ) : null}
                   {s?.actual ? (
                     <strong className="calendar-actual" title={money(s.actual)}>
                       {compact(s.actual)}
@@ -249,9 +279,17 @@ export default function Calendar({
                   {includePlans && !!s?.planned && (
                     <span
                       className="calendar-planned"
-                      title={"План " + money(s.planned)}
+                      title={"План расходов " + money(s.planned)}
                     >
                       {compact(s.planned)}
+                    </span>
+                  )}
+                  {includePlans && !!s?.plannedIncome && (
+                    <span
+                      className="calendar-planned income"
+                      title={"План доходов " + money(s.plannedIncome)}
+                    >
+                      +{compact(s.plannedIncome)}
                     </span>
                   )}
                   {!!s?.authors.size && (
@@ -307,12 +345,21 @@ export default function Calendar({
             </button>
           </div>
           <div className="calendar-day-total">
-            <span>Уже прошло</span>
+            <span>Потрачено</span>
             <strong>{money(daySums?.actual || 0)}</strong>
             {includePlans && !!daySums?.planned && (
               <small>Ещё в плане: {money(daySums.planned)}</small>
             )}
           </div>
+          {(!!daySums?.income || !!(includePlans && daySums?.plannedIncome)) && (
+            <div className="calendar-day-total income">
+              <span>Получено</span>
+              <strong>+{money(daySums?.income || 0)}</strong>
+              {includePlans && !!daySums?.plannedIncome && (
+                <small>Ещё в плане: {money(daySums.plannedIncome)}</small>
+              )}
+            </div>
+          )}
           {dayEntries.length ? (
             <div className="calendar-entry-list">
               {dayEntries.map((e) => (
@@ -330,8 +377,8 @@ export default function Calendar({
             </div>
           ) : (
             <Empty
-              title="На этот день пока нет трат"
-              body="Запишите расход или поставьте платёж на этот день."
+              title="На этот день пока нет записей"
+              body="Запишите расход, доход или поставьте платёж на этот день."
             />
           )}
           <button

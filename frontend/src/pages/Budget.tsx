@@ -132,21 +132,30 @@ export default function Budget({
                 <p className="section-hint">
                   Лимит уменьшают покупки. Платёж отмечают галочкой.
                 </p>
-                {limits.map((c) => (
-                  <div key={c.id} className="limit-block">
-                    <LimitBar
-                      name={c.name}
-                      planned={c.planned_cents}
-                      actual={c.actual_cents}
-                      color={c.color}
-                    />
-                    {plans
-                      .filter((e) => e.category_id === c.id)
-                      .map((e) => (
-                        <EntryRow key={e.id} entry={e} onEdit={onEdit} />
-                      ))}
-                  </div>
-                ))}
+                {limits.map((c) => {
+                  const rows = plans.filter((e) => e.category_id === c.id);
+                  return (
+                    <div
+                      key={c.id}
+                      className="limit-block"
+                      style={{ borderLeftColor: c.color }}
+                    >
+                      <LimitBar
+                        name={c.name}
+                        planned={c.planned_cents}
+                        actual={c.actual_cents}
+                        color={c.color}
+                      />
+                      {rows.length > 0 && (
+                        <div className="limit-entries">
+                          {rows.map((e) => (
+                            <EntryRow key={e.id} entry={e} onEdit={onEdit} />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </>
             )}
           </>
